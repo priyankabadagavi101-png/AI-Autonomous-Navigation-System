@@ -1,8 +1,7 @@
 import heapq
 
 def heuristic(a, b):
-    return abs(a[0]-b[0]) + abs(a[1]-b[1])
-
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 def astar(grid, start, goal):
 
@@ -10,17 +9,16 @@ def astar(grid, start, goal):
     cols = len(grid[0])
 
     open_set = []
-    heapq.heappush(open_set,(0,start))
+    heapq.heappush(open_set, (0, start))
 
     came_from = {}
 
-    g_score = {start:0}
+    g_score = {start: 0}
 
-    # 8-direction movement
     directions = [
-        (1,0),(-1,0),(0,1),(0,-1),
-        (1,1),(1,-1),(-1,1),(-1,-1)
-    ]
+    (1,0),(-1,0),(0,1),(0,-1),
+    (1,1),(1,-1),(-1,1),(-1,-1)
+]
 
     while open_set:
 
@@ -29,18 +27,16 @@ def astar(grid, start, goal):
         if current == goal:
 
             path = []
-
             while current in came_from:
                 path.append(current)
                 current = came_from[current]
 
             path.append(start)
-
             return path[::-1]
 
-        for d in directions:
+        for dx, dy in directions:
 
-            neighbor = (current[0]+d[0], current[1]+d[1])
+            neighbor = (current[0] + dx, current[1] + dy)
 
             if 0 <= neighbor[0] < cols and 0 <= neighbor[1] < rows:
 
@@ -52,10 +48,9 @@ def astar(grid, start, goal):
                 if neighbor not in g_score or tentative < g_score[neighbor]:
 
                     g_score[neighbor] = tentative
+                    priority = tentative + heuristic(neighbor, goal)
 
-                    priority = tentative + heuristic(neighbor,goal)
-
-                    heapq.heappush(open_set,(priority,neighbor))
+                    heapq.heappush(open_set, (priority, neighbor))
 
                     came_from[neighbor] = current
 

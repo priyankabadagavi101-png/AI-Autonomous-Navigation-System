@@ -19,33 +19,27 @@ screen = pygame.display.set_mode((WIDTH * CELL, HEIGHT * CELL))
 pygame.display.set_caption("AI Autonomous Navigation System")
 
 
-# Start and goal
+# Start and goal positions
 start = (0, 0)
 goal = (WIDTH - 1, HEIGHT - 1)
 
 
-# --- Generate obstacles until valid path exists ---
-path = []
-attempts = 0
+# Generate obstacles
+obstacles = generate_obstacles(5, WIDTH, HEIGHT, start, goal)
 
-while len(path) == 0 and attempts < 200:
+# Create perception grid
+grid = generate_grid(WIDTH, HEIGHT, obstacles)
 
-    obstacles = generate_obstacles(5, WIDTH, HEIGHT, start, goal)
-
-    grid = generate_grid(WIDTH, HEIGHT, obstacles)
-
-    path = astar(grid, start, goal)
-
-    attempts += 1
-
-
-if len(path) == 0:
-    print("Failed to generate path. Restart program.")
-    pygame.quit()
-    exit()
-
+# Compute A* path
+path = astar(grid, start, goal)
 
 print("Generated path:", path)
+
+# Safety check
+if not path:
+    print("No path found. Restart program.")
+    pygame.quit()
+    exit()
 
 
 # Initialize robot
@@ -54,10 +48,13 @@ robot.set_path(path)
 
 
 running = True
+running = True
+pause_time = 3000  # 3 seconds pause
+start_time = pygame.time.get_ticks()
 
 while running:
 
-    pygame.time.delay(300)
+    pygame.time.delay(200)
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -65,24 +62,27 @@ while running:
 
     screen.fill((255, 255, 255))
 
-    # Draw grid and obstacles
+    # Draw environment
     draw_grid(screen, grid)
 
-    # Draw planned path (yellow)
+    # Draw path
     for p in path:
-        rect = pygame.Rect(p[0] * CELL + 10, p[1] * CELL + 10, 20, 20)
-        pygame.draw.rect(screen, (255, 255, 0), rect)
+        center_x = p[0] * CELL + CELL // 2
+        center_y = p[1] * CELL + CELL // 2
+        pygame.draw.circle(screen, (255, 255, 0), (center_x, center_y), 8)
 
-    # Draw goal (green)
+    # Draw goal
     goal_rect = pygame.Rect(goal[0] * CELL, goal[1] * CELL, CELL, CELL)
     pygame.draw.rect(screen, (0, 200, 0), goal_rect)
 
-    # Move robot
-    robot.move()
+    # Draw start
+    start_rect = pygame.Rect(start[0] * CELL, start[1] * CELL, CELL, CELL)
+    pygame.draw.rect(screen, (0, 255, 255), start_rect)
 
-    # Draw robot (blue)
+    # Move robot ONLY after pause
+    if pygame.time.get_ticks() - start_time > pause_time:
+        robot.move()
+
     draw_robot(screen, robot.position)
 
     pygame.display.update()
-
-pygame.quit()
